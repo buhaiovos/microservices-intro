@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: songs-config-map
+  namespace: {{ .Release.Namespace }}
+data:
+  database_name: "songs_db"
+  songs_db_init.sql: |
+    CREATE DATABASE songs_db;
