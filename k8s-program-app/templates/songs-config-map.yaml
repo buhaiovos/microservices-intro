@@ -3,6 +3,8 @@ kind: ConfigMap
 metadata:
   name: songs-config-map
   namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "k8s-program-config.labels" . | nindent 4 }}
 data:
   database_name: "songs_db"
   songs_db_init.sql: |
