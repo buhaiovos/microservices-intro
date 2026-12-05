@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: songs-ms-deployment
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: songs-ms
+spec:
+  replicas: {{ .Values.songs_ms.replicas }}
+
+  selector:
+    matchLabels:
+      app: songs-ms
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 0
+
+  template:
+    metadata:
+      labels:
+        app: songs-ms
+    spec:
+      volumes:
+        - name: songs-pv-storage
+          persistentVolumeClaim:
+            claimName: songs-pvc
+      containers:
+        - name: songs-ms
+          image: songs-image:0.2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          restartPolicy: Always
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8081
+            failureThreshold: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8081
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8081
+            periodSeconds: 5
+            failureThreshold: 3
+          env:
+            - name: SONGS_DB_URL
+              value: songs-postgres-svc.{{.Release.Namespace}}.svc.cluster.local
+
+            # config map
+            - name: SONGS_DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: songs-config-map
+                  key: database_name
+
+            # secret
+            - name: SONGS_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: songs-db-secret
+                  key: username
+            - name: SONGS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: songs-db-secret
+                  key: password
+
+          volumeMounts:
+            - mountPath: /usr/share/songs
+              name: songs-pv-storage
+

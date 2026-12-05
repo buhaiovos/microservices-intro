@@ -1,0 +1,5 @@
+songs_ms:
+  replicas: 2
+
+resources_ms:
+  replicas: 2
