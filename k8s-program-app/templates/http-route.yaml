@@ -12,6 +12,13 @@ spec:
         - path:
             type: PathPrefix
             value: /songs
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+
       backendRefs:
         - name: songs-ms-service
           port: 8081
@@ -20,6 +27,12 @@ spec:
         - path:
             type: PathPrefix
             value: /resources
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
       backendRefs:
         - name: resources-ms-service
           port: 8080
